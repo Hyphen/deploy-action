@@ -85,6 +85,37 @@ describe('runDeploy', () => {
     expect(core.setOutput).toHaveBeenCalledWith('reason', 'the fake error');
   });
 
+  it('parses multi-line pretty-printed JSON output', async () => {
+    (getCLIName as jest.Mock).mockReturnValue('hx');
+    (getExecOutput as any).mockResolvedValue({
+      exitCode: 0,
+      stdout:
+        '{\n  "deploymentId": "depl_the_id",\n  "runId": "drun_the_run",\n  "deploymentUrl": "u",\n  "status": "succeeded"\n}\n',
+      stderr: ''
+    });
+
+    await runDeploy(['deploy'], '/the/workspace');
+
+    expect(core.setOutput).toHaveBeenCalledWith('deployment-id', 'depl_the_id');
+    expect(core.setOutput).toHaveBeenCalledWith('run-id', 'drun_the_run');
+    expect(core.setOutput).toHaveBeenCalledWith('deployment-url', 'u');
+    expect(core.setOutput).toHaveBeenCalledWith('status', 'succeeded');
+  });
+
+  it('parses multi-line pretty-printed JSON when preceded by non-JSON lines', async () => {
+    (getCLIName as jest.Mock).mockReturnValue('hx');
+    (getExecOutput as any).mockResolvedValue({
+      exitCode: 0,
+      stdout:
+        'Checking for updates...\nNew version available\n{\n  "deploymentId": "depl_the_id",\n  "runId": "drun_the_run",\n  "deploymentUrl": "u",\n  "status": "succeeded"\n}\n',
+      stderr: ''
+    });
+
+    await runDeploy(['deploy'], '/the/workspace');
+
+    expect(core.setOutput).toHaveBeenCalledWith('deployment-id', 'depl_the_id');
+  });
+
   it('parses the JSON from the last valid JSON line when other output precedes it', async () => {
     (getCLIName as jest.Mock).mockReturnValue('hx');
     (getExecOutput as any).mockResolvedValue({

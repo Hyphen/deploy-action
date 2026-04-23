@@ -36,16 +36,17 @@ export default async function runDeploy(
   }
 }
 
-// hx deploy --output json emits a single JSON object on the last non-empty
-// line of stdout. We scan from the bottom so any preceding output (e.g. the
-// CLI auto-updater) doesn't break the parse.
+// hx deploy --output json emits a JSON object at the end of stdout. It may be
+// single-line or pretty-printed across multiple lines, and may be preceded by
+// non-JSON output (e.g. the CLI auto-updater). We walk lines from the bottom
+// looking for one that begins with '{' and try to JSON.parse from there to
+// the end of stdout.
 function parseDeployOutput(stdout: string): DeployOutput | null {
   const lines = stdout.split('\n');
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i].trim();
-    if (line.startsWith('{') && line.endsWith('}')) {
+    if (lines[i].trimStart().startsWith('{')) {
       try {
-        return JSON.parse(line) as DeployOutput;
+        return JSON.parse(lines.slice(i).join('\n')) as DeployOutput;
       } catch {
         continue;
       }
