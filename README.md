@@ -41,6 +41,7 @@ auto-detection of the development environment.
 | `run-id`         | The deployment run ID.                                                  |
 | `deployment-url` | URL to the deployment run in the Hyphen dashboard.                      |
 | `status`         | Final status of the deployment run (`succeeded \| failed \| canceled`). |
+| `reason`         | Failure reason when status is not `succeeded`. Empty on success.        |
 
 ## Usage
 
@@ -62,6 +63,7 @@ steps:
     with:
       apiKey: ${{ secrets.HYPHEN_API_KEY }}
 
+  # Optional — only needed if your deployment depends on Hyphen ENV secrets.
   - name: Pull ENV secrets
     id: pull-env
     uses: Hyphen/env-action@v1
