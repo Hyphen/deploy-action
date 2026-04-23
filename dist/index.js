@@ -28440,8 +28440,9 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports["default"] = getCloneLocation;
 const core = __importStar(__nccwpck_require__(7484));
 function getCloneLocation() {
-    return core.getInput('path') != ''
-        ? core.getInput('path')
+    const path = core.getInput('path');
+    return path !== ''
+        ? path
         : (process.env['GITHUB_WORKSPACE'] ?? process.cwd());
 }
 
@@ -28560,16 +28561,17 @@ async function runDeploy(args, workspace) {
         throw new Error(`${toolName} ${args.join(' ')} failed with code: ${result.exitCode}`);
     }
 }
-// hx deploy --output json emits a single JSON object on the last non-empty
-// line of stdout. We scan from the bottom so any preceding output (e.g. the
-// CLI auto-updater) doesn't break the parse.
+// hx deploy --output json emits a JSON object at the end of stdout. It may be
+// single-line or pretty-printed across multiple lines, and may be preceded by
+// non-JSON output (e.g. the CLI auto-updater). We walk lines from the bottom
+// looking for one that begins with '{' and try to JSON.parse from there to
+// the end of stdout.
 function parseDeployOutput(stdout) {
     const lines = stdout.split('\n');
     for (let i = lines.length - 1; i >= 0; i--) {
-        const line = lines[i].trim();
-        if (line.startsWith('{') && line.endsWith('}')) {
+        if (lines[i].trimStart().startsWith('{')) {
             try {
-                return JSON.parse(line);
+                return JSON.parse(lines.slice(i).join('\n'));
             }
             catch {
                 continue;
@@ -28577,57 +28579,6 @@ function parseDeployOutput(stdout) {
         }
     }
     return null;
-}
-
-
-/***/ }),
-
-/***/ 7390:
-/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
-
-"use strict";
-
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports["default"] = setupMetadataFiles;
-const path_1 = __importDefault(__nccwpck_require__(6928));
-const promises_1 = __importDefault(__nccwpck_require__(1943));
-const getCloneLocation_1 = __importDefault(__nccwpck_require__(6563));
-async function setupMetadataFiles(workspace) {
-    // We rely on `.hx` at the repo root to provide project / app / organization
-    // IDs to the CLI, mirroring the convention established by env-action.
-    //
-    // Rationale for mirroring env-action:
-    //  - Consistent UX across Hyphen actions. Users who already commit `.hx`
-    //    for env-action don't need to duplicate IDs as action inputs here.
-    //  - Explicit action inputs (`project`, `organization`) still override the
-    //    file-based values because the CLI honors flags before config.
-    //
-    // Tradeoffs:
-    //  - Implicit file dependency: if a user doesn't realize `.hx` is being
-    //    read, a stale file can silently target the wrong project / org.
-    //  - Couples this action to a repo layout owned by env-action's convention.
-    //
-    // Alternatives considered (not taken, for now):
-    //  - Require all IDs via action inputs. Rejected: duplicates repo config
-    //    and breaks parity with env-action.
-    //  - Only read `.hx` when inputs are missing. Reasonable but divergent from
-    //    env-action; revisit if users report confusion.
-    //
-    // Unlike env-action, `hx deploy` needs the full repo context (Dockerfile,
-    // build context, etc.), so we always invoke the CLI from the clone
-    // location. `.hx` is therefore already present in the workspace, and the
-    // copy below is a no-op in the common path. It's kept for the rare case
-    // where a caller passes a workspace distinct from the clone location.
-    const cloneLocation = (0, getCloneLocation_1.default)();
-    if (path_1.default.resolve(cloneLocation) === path_1.default.resolve(workspace)) {
-        return;
-    }
-    await promises_1.default.cp(path_1.default.join(cloneLocation, '.hx'), path_1.default.join(workspace, '.hx'), {
-        recursive: true
-    });
 }
 
 
@@ -28680,15 +28631,17 @@ const core = __importStar(__nccwpck_require__(7484));
 const getAndValidateInputs_1 = __importDefault(__nccwpck_require__(1839));
 const checkForCli_1 = __importDefault(__nccwpck_require__(9698));
 const getCloneLocation_1 = __importDefault(__nccwpck_require__(6563));
-const setupMetadataFiles_1 = __importDefault(__nccwpck_require__(7390));
 const buildDeployArgs_1 = __importDefault(__nccwpck_require__(1791));
 const runDeploy_1 = __importDefault(__nccwpck_require__(5111));
+/**
+ * The main function for the action.
+ * @returns {Promise<void>} Resolves when the action is complete.
+ */
 async function run() {
     try {
         const inputs = (0, getAndValidateInputs_1.default)();
         (0, checkForCli_1.default)();
         const workspace = (0, getCloneLocation_1.default)();
-        await (0, setupMetadataFiles_1.default)(workspace);
         const args = (0, buildDeployArgs_1.default)(inputs);
         await (0, runDeploy_1.default)(args, workspace);
     }
@@ -28771,14 +28724,6 @@ module.exports = require("events");
 
 "use strict";
 module.exports = require("fs");
-
-/***/ }),
-
-/***/ 1943:
-/***/ ((module) => {
-
-"use strict";
-module.exports = require("fs/promises");
 
 /***/ }),
 
