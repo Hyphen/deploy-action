@@ -72,21 +72,10 @@ jobs:
           environment: development
       - name: test outputs
         id: test-outputs
-        shell: bash
+        env:
+          DEPLOYMENT_ID: ${{ steps.test-action.outputs.deployment-id }}
+          RUN_ID: ${{ steps.test-action.outputs.run-id }}
+          DEPLOYMENT_URL: ${{ steps.test-action.outputs.deployment-url }}
+          STATUS: ${{ steps.test-action.outputs.status }}
         run: |
-          if [ -z "${{ steps.test-action.outputs.deployment-id }}" ]; then
-            echo "deployment-id output was not set"
-            exit 1
-          fi
-          if [ -z "${{ steps.test-action.outputs.run-id }}" ]; then
-            echo "run-id output was not set"
-            exit 1
-          fi
-          if [ -z "${{ steps.test-action.outputs.deployment-url }}" ]; then
-            echo "deployment-url output was not set"
-            exit 1
-          fi
-          if [ "${{ steps.test-action.outputs.status }}" != "succeeded" ]; then
-            echo "expected status=succeeded, got ${{ steps.test-action.outputs.status }}"
-            exit 1
-          fi
+          node ./integration-test.js
