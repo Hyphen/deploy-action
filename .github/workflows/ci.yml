@@ -1,0 +1,92 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-typescript:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        id: setup-node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install Dependencies
+        id: npm-ci
+        run: npm ci
+
+      - name: Check Format
+        id: npm-format-check
+        run: npm run format:check
+
+      - name: Lint
+        id: npm-lint
+        run: npm run lint
+
+      - name: Test
+        id: npm-ci-test
+        run: npm run ci-test
+
+  integration-tests:
+    name: Integration Tests
+    if: github.secret_source != 'None'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+      - name: setup hx CLI
+        id: setup
+        uses: Hyphen/setup-hx-action@v1
+        with:
+          apiKey: ${{ secrets.HYPHEN_API_KEY }}
+          hyphen-dev: true
+      - name: Test Local Action
+        id: test-action
+        uses: ./
+        with:
+          environment: development
+      - name: test outputs
+        id: test-outputs
+        shell: bash
+        run: |
+          if [ -z "${{ steps.test-action.outputs.deployment-id }}" ]; then
+            echo "deployment-id output was not set"
+            exit 1
+          fi
+          if [ -z "${{ steps.test-action.outputs.run-id }}" ]; then
+            echo "run-id output was not set"
+            exit 1
+          fi
+          if [ -z "${{ steps.test-action.outputs.deployment-url }}" ]; then
+            echo "deployment-url output was not set"
+            exit 1
+          fi
+          if [ "${{ steps.test-action.outputs.status }}" != "succeeded" ]; then
+            echo "expected status=succeeded, got ${{ steps.test-action.outputs.status }}"
+            exit 1
+          fi
