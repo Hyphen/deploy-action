@@ -2,7 +2,6 @@ import * as core from '@actions/core';
 import getAndValidateInputs from '../src/helpers/getAndValidateInputs';
 import checkForCLI from '../src/helpers/checkForCli';
 import getCloneLocation from '../src/helpers/getCloneLocation';
-import setupMetadataFiles from '../src/helpers/setupMetadataFiles';
 import buildDeployArgs from '../src/helpers/buildDeployArgs';
 import runDeploy from '../src/helpers/runDeploy';
 import { run } from '../src/main';
@@ -11,7 +10,6 @@ jest.mock('@actions/core');
 jest.mock('../src/helpers/getAndValidateInputs');
 jest.mock('../src/helpers/checkForCli');
 jest.mock('../src/helpers/getCloneLocation');
-jest.mock('../src/helpers/setupMetadataFiles');
 jest.mock('../src/helpers/buildDeployArgs');
 jest.mock('../src/helpers/runDeploy');
 
@@ -20,7 +18,7 @@ describe('run', () => {
     jest.clearAllMocks();
   });
 
-  it('orchestrates inputs, CLI check, metadata, arg building, and deploy', async () => {
+  it('orchestrates inputs, CLI check, arg building, and deploy', async () => {
     const theInputs = {
       deploymentId: 'depl_the_id',
       environment: 'production',
@@ -42,7 +40,6 @@ describe('run', () => {
     expect(getAndValidateInputs).toHaveBeenCalled();
     expect(checkForCLI).toHaveBeenCalled();
     expect(getCloneLocation).toHaveBeenCalled();
-    expect(setupMetadataFiles).toHaveBeenCalledWith('/the/workspace');
     expect(buildDeployArgs).toHaveBeenCalledWith(theInputs);
     expect(runDeploy).toHaveBeenCalledWith(
       ['deploy', 'depl_the_id'],
