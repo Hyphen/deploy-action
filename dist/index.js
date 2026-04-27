@@ -33938,10 +33938,23 @@ async function runDeploy(args, workspace) {
         core.setOutput('deployment-url', output.deploymentUrl ?? '');
         core.setOutput('status', output.status ?? '');
         core.setOutput('reason', output.reason ?? '');
+        await writeSummary(output);
     }
     if (result.exitCode !== 0) {
         throw new Error(`${toolName} ${args.join(' ')} failed with code: ${result.exitCode}`);
     }
+}
+async function writeSummary(output) {
+    core.summary
+        .addHeading('Hyphen Deployment')
+        .addRaw(`Status: **${output.status}**`, true);
+    if (output.reason) {
+        core.summary.addRaw(`Reason: ${output.reason}`, true);
+    }
+    if (output.deploymentUrl) {
+        core.summary.addLink('View deployment in Hyphen dashboard', output.deploymentUrl);
+    }
+    await core.summary.write();
 }
 // hx deploy --output json emits a JSON object at the end of stdout. It may be
 // single-line or pretty-printed across multiple lines, and may be preceded by

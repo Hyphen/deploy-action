@@ -43,6 +43,8 @@ auto-detection of the development environment.
 | `status`         | Final status of the deployment run (`succeeded \| failed \| canceled`). |
 | `reason`         | Failure reason when status is not `succeeded`. Empty on success.        |
 
+The action also writes a short summary to `$GITHUB_STEP_SUMMARY` — the deployment status, the failure reason if any, and a clickable link to the deployment run in the Hyphen dashboard — so the run-summary panel of the GitHub Actions UI links straight to the deployment.
+
 ## Usage
 
 > [!IMPORTANT]
