@@ -119,37 +119,6 @@ TypeScript actions require you to commit the compiled version of the code (the
 [Check-Dist action](https://github.com/Hyphen/deploy-action/actions/workflows/check-dist.yml)
 ensures the committed `dist/` stays in sync with the source.
 
-### Validate the Action
-
-Validate the action by referencing it in a workflow. The
-[`ci.yml`](./.github/workflows/ci.yml) workflow demonstrates how to reference
-the action in the same repository.
-
-```yaml
-integration-tests:
-  name: Integration Tests
-  strategy:
-    matrix:
-      os: [ubuntu-latest, windows-latest, macos-latest]
-  runs-on: ${{ matrix.os }}
-  steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-    - name: setup hx CLI
-      uses: Hyphen/setup-hx-action@v1
-      with:
-        apiKey: ${{ secrets.HYPHEN_API_KEY }}
-        hyphen-dev: true
-    - name: Test Local Action
-      id: test-action
-      uses: ./
-      with:
-        environment: development
-```
-
-For workflow runs, check out the
-[Actions tab](https://github.com/Hyphen/deploy-action/actions)! :rocket:
-
 ### Version
 
 For information about versioning your action, see

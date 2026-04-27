@@ -41,6 +41,14 @@ If you need more information on the steps to create a pull request, you can find
 a detailed walkthrough in the
 [GitHub documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork)
 
+## Releasing
+
+CI covers unit tests, formatting, linting, and the bundled `dist/` check, but it
+does not exercise the action against a real Hyphen deployment. Before tagging a
+new release, a maintainer with access to a Hyphen project should run the action
+end-to-end in a downstream workflow and confirm the deployment outputs are set
+correctly.
+
 ## Code of Conduct
 
 Please refer to our [Code of Conduct](CODE_OF_CONDUCT.md) readme for how to
