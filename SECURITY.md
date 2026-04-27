@@ -13,6 +13,6 @@ following information:
   demonstrates the vulnerability.
 
 Once the issue has been validated, we will open a
-[Github Security Advisory](https://docs.github.com/en/code-security/repository-security-advisories/about-github-security-advisories-for-repositories),
+[GitHub Security Advisory](https://docs.github.com/en/code-security/repository-security-advisories/about-github-security-advisories-for-repositories),
 if necessary. When the issue has been resolved, we will alert users of the past
 vulnerability by publishing the security advisory.

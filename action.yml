@@ -3,7 +3,7 @@ description: 'Run a Hyphen deployment. Requires the Hyphen CLI to be installed'
 author: 'Hyphen AI, inc'
 
 branding:
-  icon: 'rocket'
+  icon: 'upload-cloud'
   color: 'orange'
 
 inputs:

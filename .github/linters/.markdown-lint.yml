@@ -2,6 +2,12 @@
 MD004:
   style: dash
 
+# Line length — exempt tables and code blocks (e.g. wide input/output tables in
+# README.md). Long prose is still flagged at the default 80 chars.
+MD013:
+  tables: false
+  code_blocks: false
+
 # Ordered list item prefix
 MD029:
   style: one
